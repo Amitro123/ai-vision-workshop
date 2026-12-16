@@ -1,7 +1,34 @@
 # Writes workshop-kit/participant-guide.md from prompts.py and packs the participant ZIP.
-import os, zipfile
+import os, csv, zipfile, glob, html as H
+import markdown
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Alignment
+
+NOTE = "תרגול בלבד | נתונים מדומים, אינם נתוני חלאסרטן"
+TABLES = {
+    "02-budget": (["מזהה שורה", "תוכנית", "תקופה", "תקציב מתוכנן (ש״ח)", "ביצוע (ש״ח)", "משתתפים לפי דוח תקציב", "הערה"],
+                  [["B1", "חזרה לתעסוקה", "רבעון 3 2026", 60000, 63000, 90, NOTE],
+                   ["B2", "מנטורינג", "רבעון 3 2026", 48000, 45600, 60, NOTE],
+                   ["B3", "תמיכה קהילתית", "רבעון 3 2026", 40000, 40000, 100, NOTE]]),
+    "03-feedback": (["מזהה שורה", "תוכנית", "תקופה", "ציון ממוצע (מתוך 5)", "מספר משיבים", "תמה כללית (להמחשה)", "הערה"],
+                    [["F1", "חזרה לתעסוקה", "רבעון 3 2026", 4.6, 54, "ליווי מעשי בכתיבת קורות חיים והכנה לראיונות", NOTE],
+                     ["F2", "מנטורינג", "רבעון 3 2026", 4.8, 12, "קשר אישי עם מנטור שעבר תהליך דומה", NOTE],
+                     ["F3", "תמיכה קהילתית", "רבעון 3 2026", 4.3, 80, "תחושת שייכות ומפגשים קבועים", NOTE]]),
+}
 from prompts import P, FIXES, PLAN_QS, SKILL_TESTS
 K = '../workshop-kit'
+V = f'{K}/00-Read-First'
+os.makedirs(V, exist_ok=True)
+for name, (hdr, rows) in TABLES.items():
+    # BOM so Excel opens the Hebrew correctly; Claude reads it too
+    with open(f'{K}/01-Core/{name}.csv', 'w', encoding='utf-8-sig', newline='') as f:
+        w = csv.writer(f); w.writerow(hdr); w.writerows(rows)
+    wb = Workbook(); ws = wb.active; ws.title = name[3:]; ws.sheet_view.rightToLeft = True
+    ws.append(hdr); [ws.append(r) for r in rows]
+    for c in ws[1]:
+        c.font = Font(bold=True, color="FFFFFF"); c.fill = PatternFill("solid", fgColor="C2185B"); c.alignment = Alignment(wrap_text=True, vertical="center")
+    for col, wdt in zip("ABCDEFG", [11, 16, 14, 18, 16, 20, 44]): ws.column_dimensions[col].width = wdt
+    wb.save(f'{V}/{name}.xlsx')
 o = ["# דף עזר למשתתפים · מפגש 5: Claude כשותף עבודה", "",
      "> חומרי התרגול מדומים ואינם נתוני חלאסרטן. לא מעלים מידע אמיתי על חברי קהילה, תורמים או מטופלים.", "",
      "## בקצרה", "",
@@ -40,6 +67,19 @@ o += ["", "## תרגיל בונוס: מדריך שפה", "", "השתמשו ב-P1
       "- [שימוש בטוח ב-Cowork](https://support.claude.com/en/articles/13364135-use-claude-cowork-safely)",
       "- [סקילים ב-Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude)", ""]
 open(f'{K}/participant-guide.md', 'w', encoding='utf-8').write("\n".join(o))
+CSS = ("body{font-family:Arial,Heebo,sans-serif;max-width:900px;margin:40px auto;padding:0 24px;line-height:1.7;color:#2B2326;background:#FFF7FA}"
+       "h1,h2,h3{color:#8E3B63}table{border-collapse:collapse;width:100%}td,th{border:1px solid #FFB3CF;padding:6px 10px;text-align:right}"
+       "th{background:#FBE6EE}blockquote{border-right:4px solid #C2185B;margin:0;padding:6px 14px;background:#fff}"
+       "pre{white-space:pre-wrap;background:#fff;border:1px solid #FFB3CF;padding:12px;border-radius:8px;direction:rtl;text-align:right;unicode-bidi:plaintext}"
+       "code{unicode-bidi:plaintext}")
+for md in sorted(glob.glob(f'{K}/**/*.md', recursive=True)):
+    if 'demo-backup' in md: continue
+    rel = os.path.relpath(md, K).replace(os.sep, '__')[:-3]
+    body = markdown.markdown(open(md, encoding='utf-8').read(), extensions=['tables', 'fenced_code'])
+    title = H.escape(os.path.basename(md))
+    open(f'{V}/{rel}.html', 'w', encoding='utf-8').write(
+        f'<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>{title}</title><style>{CSS}</style></head><body>{body}</body></html>')
+
 z = f'{K}/workshop-kit-participants.zip'
 if os.path.exists(z): os.remove(z)
 with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as zf:
