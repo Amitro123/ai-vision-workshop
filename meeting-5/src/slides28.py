@@ -182,7 +182,7 @@ def project28_slide():
     demo = (f'<div class="fx" style="flex:none;gap:22px;">'
             f'<div class="glass fx col" style="flex:.8;min-width:0;padding:18px 30px;gap:8px;justify-content:center;border-top:7px solid var(--c5);">'
             f'<span class="fw8" style="font-size:27px;color:var(--c5);">{r("הדגמה: ״תכנון שנתי | תרגול״")}</span>'
-            f'<span class="ink-t fw5" style="font-size:23px;line-height:1.4;">{r("יוצרים פרויקט, מכניסים את מסמכי התרגול ומדביקים הוראות. אין Project? תיקייה והודעת פתיחה שמורה.")}</span></div>'
+            f'<span class="ink-t fw5" style="font-size:23px;line-height:1.4;">{r("יוצרים פרויקט ומעלים 6 קבצים: שלושת קובצי 01-Core ושלושה מ-02-Context (ארגון וערכים, דוגמאות סגנון, סיכומי תוכניות). מדביקים את P06 בהוראות.")}</span></div>'
             + pbox("P06", 23, summary="פותחים בהחלטה הנדרשת, מקור לכל מספר, הפרדה בין עובדות, חישובים והמלצות. רק החלטה שנרשמה במסמך המוסכם היא סופית.", label="P06 · הוראות לפרויקט", flex='1.2') + '</div>')
     return PRINT_CSS + head("הקשר משותף", f'מה Claude יודע עליי, ומה {acc("הצוות יודע יחד")}?') + \
         stage(f'<div class="fx col" style="flex:1;gap:20px;min-height:0;">{cards}{demo}</div>') + \
@@ -205,11 +205,9 @@ def sources_slide():
 
 # 20 · research
 def research_slide():
-    uses = ''.join(f'<div class="fx ac" style="gap:14px;padding:12px 20px;border-radius:14px;background:{"var(--c1)" if on else "#fff"};border:2px solid var(--c4);">'
-                   f'<span style="font-size:34px;">{ic}</span><span class="fw7" style="font-size:25px;color:{"#fff" if on else "var(--muted)"};">{r(t)}</span></div>'
-                   for ic, t, on in [("💸", "מענקים: נבצע עכשיו", True), ("⚖️", "עדכון זכויות ממקור רשמי", False), ("🌍", "תוכניות דומות בעולם", False)])
-    check = numbered([("פותחים קישור רשמי אחד", None), ("משווים זכאות ותאריך", None), ("מה כתוב במקור, ומה רק הערכה?", None)], 26)
-    left = card('🔬 שלושה שימושים', uses + f'<div style="height:6px;"></div>' + check, 3, flex=.85, gap=12)
+    check = numbered([("מדביקים את P07", "Claude מחפש ברשת קרנות ומחזיר רשימה"), ("פותחים קישור רשמי אחד מהרשימה", None), ("בודקים: הזכאות והתאריך באמת כתובים שם?", None)], 26)
+    fb = f'<span class="muted fw6" style="font-size:22px;">{r("אין חיפוש ברשת? מצרפים את שני הקבצים מהתיקייה")} <span dir="ltr" style="unicode-bidi:isolate;white-space:nowrap;">03-Research-Fallback</span></span>'
+    left = card('🔬 מה עושים', check + fb, 3, flex=.85, gap=14)
     right = pbox("P07", 25, summary="עד חמש קרנות למימון חזרה לתעסוקה. לכל אחת: מטרה, זכאות, סכום ומועד, קישור רשמי ותאריך בדיקה. מה שלא אומת מסומן בנפרד. לא ממלאים את הרשימה בכוח, ולא פונים לקרנות.", label="P07 · מחקר מענקים", flex='1.15')
     return PRINT_CSS + head("Claude כחוקר", f'איזו קרן {acc("שווה לבדוק")}?', r("מקרה מבחן, לא החלטה שכבר התקבלה.")) + stage(row(right, left, gap=24)) + \
         take('אפס תוצאות תקפות <span class="hi">זו תשובה לגיטימית</span>.')
@@ -226,11 +224,13 @@ def output_slide():
 
 # 24 · find, check, try
 def find_slide():
-    return icards_slide("לא להמציא את הגלגל", f'מוצאים, מתאימים {acc("או יוצרים")}?', None, [
-        icard("🔎", "1. בודקים אם קיים", "אולי מישהו כבר כתב סקיל כזה, בארגון או בקטלוג.", 1, fs=29),
+    cards = row(icard("🔎", "1. בודקים אם קיים", "אולי מישהו כבר כתב סקיל כזה, בארגון או בקטלוג.", 1, fs=29),
         icard("🧐", "2. בודקים מי כתב ומה הוא עושה", "קוראים את ההוראות. התקנה היא לא הבטחת איכות.", 3, fs=29),
-        icard("🧪", "3. מפעילים על קלט מדומה", "רק אחרי שעבד על דוגמה, מנסים על חומר אמיתי.", 5, fs=29)],
-        'כלי גילוי עוזר למצוא, <span class="hi">אבל הוא לא הוכחת בטיחות</span>.')
+        icard("🧪", "3. מפעילים על קלט מדומה", "רק אחרי שעבד על דוגמה, מנסים על חומר אמיתי.", 5, fs=29))
+    lnk = '<a href="https://github.com/vercel-labs/skills/blob/main/skills%2Ffind-skills%2FSKILL.md" target="_blank" rel="noopener" class="glass fx ac" style="flex:none;gap:14px;padding:12px 26px;text-decoration:none;border:2px dashed var(--c1);"><span style="font-size:30px;">🔗</span><span class="fw7" style="font-size:23px;color:var(--c1);">כלי גילוי לדוגמה, find-skills של Vercel:</span><span dir="ltr" class="ink-t fw6" style="font-size:22px;unicode-bidi:isolate;">github.com/vercel-labs/skills/blob/main/skills%2Ffind-skills%2FSKILL.md</span></a>'
+    return head("לא להמציא את הגלגל", f'מוצאים, מתאימים {acc("או יוצרים")}?') + \
+        stage(f'<div class="fx col" style="flex:1;gap:20px;min-height:0;">{cards}{lnk}</div>') + \
+        take('כלי גילוי עוזר למצוא, <span class="hi">אבל הוא לא הוכחת בטיחות</span>.')
 
 # 25 · branded presentation skill
 def handson28_slide():
@@ -238,7 +238,7 @@ def handson28_slide():
     rec = card('🔁 תהליך חוזר עם סקיל', line("שפה ותבנית החלטה קבועות", 1, 26) + line("מיתוג, מקורות ובדיקות", 1, 26) + line("שקף פתיחה: שאלת ההחלטה. שקף סיום: הצעד הבא", 1, 26), 1, flex=1, gap=10)
     left = col(one, rec, flex=.85)
     right = pbox("P09", 24, summary="סקיל halasartan-presentation: שואל על קהל, החלטה ונכסים מאושרים לפני שמתחיל. מפריד עובדות, חישובים, המלצות וחוסרים. HTML עצמאי בעברית עם בדיקות כיווניות והדפסה. לא ממציא נתונים או לוגו, לא מפרסם.", label="P09 · סקיל מצגות הנהלה", flex='1.15')
-    return PRINT_CSS + head("הדגמה משותפת", f'אם Claude כבר יודע להכין מצגת, {acc("למה צריך סקיל")}?') + stage(row(right, left, gap=24)) + \
+    return PRINT_CSS + head("הדגמה משותפת · לא מתקינים כלום", f'אם Claude כבר יודע להכין מצגת, {acc("למה צריך סקיל")}?') + stage(row(right, left, gap=24)) + \
         take('כל אחד מציע <span class="hi">כלל אחד</span> שייכנס למתכון.')
 
 # 26 · test, then schedule
@@ -351,7 +351,7 @@ S.append({"type": "raw", "html": verify_slide(),
                      "מישהו מצא את 60 מול 72.", "״איך לא נצטרך להסביר את כל זה בכל שיחה? פרויקט.״")
           + "\n\nמפתח למנחה: חזרה לתעסוקה 3,000 מעל התקציב (700 למשתתף). מנטורינג 2,400 מתחת לתקציב, 760 לפי 60 או כ-633 לפי 72, בלי לבחור. תמיכה קהילתית אפס פער (400 למשתתף). סה״כ 148,000 מתוכנן, 148,600 ביצוע, חריגה 600. לא סוכמים אנשים בין תוכניות. אם Claude מצא הכול, לא ממציאים כשל: מדגימים אימות מוצלח."})
 S.append({"type": "raw", "html": project28_slide(),
-          "notes": N(8, "ארבעת הכרטיסים, והדגמה: פרויקט ״תכנון שנתי | תרגול״ עם מסמכי התרגול ו-P06.", "״מה הייתם שמים במסמך ההחלטות המאושרות?״",
+          "notes": N(8, "ארבעת הכרטיסים, והדגמה: פרויקט ״תכנון שנתי | תרגול״. מעלים את 01-board-minutes.md, 02-budget.csv, 03-feedback.csv מ-01-Core, ואת organization-and-values.md, approved-style-examples-fictional.md, program-summaries.md מ-02-Context. מדביקים את P06 בהוראות הפרויקט.", "״מה הייתם שמים במסמך ההחלטות המאושרות?״",
                      "ברור ההבדל בין זיכרון לבין מסמך מוסכם.", "״ומאיפה מגיע המידע בכלל?״",
                      "אין Project בחשבון? תיקייה והודעת פתיחה שמורה.")
           + "\n\nשיתוף רק אם זמין ומותר, לא משתפים באמת בהדגמה. פרויקט קלאסי ב-Team/Enterprise ניתן לשיתוף לפי מדיניות. Projects החדשים (בטא) פרטיים. השיחות של כל אחד נשארות פרטיות. זיכרון עשוי לפעול גם מחוץ לפרויקט, ו-Use account memory משפיע על ההפרדה. אין שיתוף ידע אוטומטי."})
@@ -360,7 +360,7 @@ S.append({"type": "raw", "html": sources_slide(),
                      "״לפעמים המידע בחוץ. Claude כחוקר.״")
           + "\n\nConnector נותן גישה לפי הרשאה, ולפעמים גם כתיבה: בודקים אילו כלים אושרו. לא מבטיחים גרסה עדכנית בלי לבדוק תאריך ובעלים. אם המחקר החי איטי, מפעילים את P07 לקראת סוף השקף וממשיכים. תרגיל מדריך השפה (P11) בדף העזר."})
 S.append({"type": "raw", "html": research_slide(),
-          "notes": N(7, "שלושה שימושים, מבצעים רק את המענקים. P07.", "פותחים קישור רשמי אחד ומשווים זכאות ותאריך. ״מה כתוב במקור ומה רק הערכה שלנו?״",
+          "notes": N(7, "Claude כחוקר ברשת: P07 מבקש ממנו למצוא קרנות למימון תוכנית חזרה לתעסוקה, עם קישור רשמי לכל אחת. הלקח: מה שהוא מצא צריך לאמת במקור.", "פותחים קישור רשמי אחד ומשווים זכאות ותאריך. ״מה כתוב במקור ומה רק הערכה שלנו?״",
                      "בדקנו מקור אחד לפחות.", "״ואיך מציגים את זה להנהלה?״",
                      "אין Research? חיפוש רגיל אם מותר, או שני הקולות הקוראים המדומים ב-03-Research-Fallback. החיפוש מתעכב? ממשיכים לשקף 21 וחוזרים רק לבדיקת המקור.")
           + "\n\nחזרה לתעסוקה היא מקרה מבחן, לא החלטה. לא מציגים גוף או מענק בדוי כאמיתי. אפס תוצאות תקפות זו תשובה לגיטימית."})
@@ -379,7 +379,7 @@ S.append({"type": "raw", "html": find_slide(),
           "notes": N(3, "שלושת השלבים.", "שום דבר.", "—", "״נבנה יחד סקיל אחד.״")
           + "\n\nהתקנה (לדף העזר, לא לשקף): Plugins > Add > Upload plugin לקובץ ZIP, או Customize > Skills בגרסאות קודמות, לפי מה שזמין ומותר. צריך Code execution, ומדיניות הארגון עשויה להגביל. Find Skills הוא כלי גילוי בלבד, לא הוכחת בטיחות."})
 S.append({"type": "raw", "html": handson28_slide(),
-          "notes": N(8, "שני הצדדים, ואז הדגמת מנחה משותפת עם P09.", "כל משתתף מציע כלל אחד שייכנס למתכון.", "יש שלושה שקפי דוגמה: שאלת ההחלטה, השוואה עם פערי מידע, צעד הבא.",
+          "notes": N(8, "שני הצדדים, ואז הדגמת מנחה משותפת עם P09. אף אחד לא מתקין כלום בשקף הזה: אתה מדביק את P09, Claude בונה את הסקיל בשיחה, והקהל מציע כללים.", "כל משתתף מציע כלל אחד שייכנס למתכון.", "יש שלושה שקפי דוגמה: שאלת ההחלטה, השוואה עם פערי מידע, צעד הבא.",
                      "״איך יודעים שהסקיל באמת עובד?״", "מתעכב? מציגים את התוצר המקומי. אין התקנה? שומרים את המתכון כהוראה חוזרת.")
           + "\n\nלא דורשים שכולם יבנו ויתקינו סקיל מלא בשמונה דקות. Design מתוך השיחה אם זמין. לא מפרסמים ולא מעלים לוגו לא מאושר."})
 S.append({"type": "raw", "html": test_schedule_slide(),

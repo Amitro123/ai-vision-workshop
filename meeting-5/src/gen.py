@@ -330,8 +330,9 @@ def skills_example_slide():
             + '</div>')
     share = ('<div class="fx ac" style="gap:14px;padding:10px 28px;border-radius:16px;background:var(--bg-2);border:2px dashed var(--c3);flex:none;">'
              '<span style="font-size:34px;">🔌</span><span class="ink-t fw7" style="font-size:24px;line-height:1.35;">הסקיל מגדיר איך. החיבורים שאישרתם מספקים את המיילים, היומן והמשימות.</span></div>')
-    right = f'<div class="fx col" style="flex:1;min-width:0;gap:18px;min-height:0;">{write}{does}{share}</div>'
-    return head("סקילים · דוגמה אמיתית", f'Skill שבניתי: {acc("תדריך בוקר")}') + stage(row(right, left, gap=26)) + \
+    right = f'<div class="fx col" style="flex:1;min-width:0;gap:18px;min-height:0;">{write}{does}</div>'
+    lnk = '<a href="https://github.com/Amitro123/morning-briefing-dashboard" target="_blank" rel="noopener" class="glass fx ac" style="flex:none;gap:14px;padding:12px 26px;text-decoration:none;border:2px dashed var(--c1);"><span style="font-size:30px;">🔗</span><span class="fw7" style="font-size:23px;color:var(--c1);">הסקיל עצמו:</span><span dir="ltr" class="ink-t fw6" style="font-size:22px;unicode-bidi:isolate;">github.com/Amitro123/morning-briefing-dashboard</span></a>'
+    return head("סקילים · דוגמה אמיתית", f'Skill שבניתי: {acc("תדריך בוקר")}') + stage(f'<div class="fx col" style="flex:1;gap:16px;min-height:0;">{row(right, left, gap=26)}{lnk}</div>') + \
         take('חסר חיבור? הלוח צריך להציג <span class="hi">״אין גישה״</span>, לא ״אין משימות״.')
 
 def skill_structure_slide():
